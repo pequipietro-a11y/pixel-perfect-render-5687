@@ -1,3 +1,4 @@
+import { isLayerActive } from "@/lib/motion";
 import { maskDataUrl } from "@/lib/layerMask";
 import { stageMatteUrl } from "@/lib/render";
 import { Fragment, useRef, useState } from "react";
@@ -166,7 +167,7 @@ export function CanvasStage({
           style={{ transform: `scale(${zoom})` }}
         >
           {[...layers].reverse().map((layer) => {
-            if (!layer.visible) return null;
+            if (!layer.visible || !isLayerActive(layer, time)) return null;
             const v = sampleRigLayer(layer, layers, time);
             const layerIndex = layers.indexOf(layer);
             const isMatteSource = !!layers[layerIndex + 1]?.matte;

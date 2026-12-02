@@ -852,6 +852,21 @@ export function Editor() {
               onToggleLoop={() => setLoop((l) => !l)}
               onAddKeyframe={() => keyframeAll(true)}
               onDeleteKeyframe={() => keyframeAll(false)}
+              onClip={(action) => {
+                const t = time;
+                setLayers((ls) => {
+                  const i = ls.findIndex((l) => l.id === selectedId);
+                  const l = ls[i];
+                  if (!l) return ls;
+                  if (action === "in") return ls.map((x) => (x.id === l.id ? { ...x, inPoint: t } : x));
+                  if (action === "out") return ls.map((x) => (x.id === l.id ? { ...x, outPoint: t } : x));
+                  if (t <= (l.inPoint ?? 0) || t >= (l.outPoint ?? Infinity)) return ls;
+                  const second: Layer = { ...structuredClone(l), id: uid("layer"), name: l.name + " (2)", inPoint: t };
+                  const out = [...ls];
+                  out.splice(i, 1, second, { ...l, outPoint: t });
+                  return out;
+                });
+              }}
               onFps={setFps}
               onDuration={setDuration}
               onMoveKeyframe={(layerId, key, kfId, t) =>

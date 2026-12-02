@@ -23,6 +23,7 @@ interface Props {
   onToggleLoop: () => void;
   onAddKeyframe: () => void;
   onDeleteKeyframe: () => void;
+  onClip: (action: "split" | "in" | "out") => void;
   onFps: (fps: number) => void;
   onDuration: (d: number) => void;
   onMoveKeyframe: (
@@ -52,6 +53,7 @@ export function Timeline(props: Props) {
     onToggleLoop,
     onAddKeyframe,
     onDeleteKeyframe,
+    onClip,
     onFps,
     onDuration,
     onMoveKeyframe,
@@ -106,6 +108,9 @@ export function Timeline(props: Props) {
         >
           − Keyframe
         </button>
+        <button className="tool-btn" disabled={!selectedId} onClick={() => onClip("in")} title="A camada começa no tempo atual">[ Início</button>
+        <button className="tool-btn" disabled={!selectedId} onClick={() => onClip("out")} title="A camada termina no tempo atual">Fim ]</button>
+        <button className="tool-btn" disabled={!selectedId} onClick={() => onClip("split")} title="Divide a camada em duas no tempo atual">Dividir</button>
         <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
           <button className="tool-btn px-2" onClick={() => setZoom((z) => clampZoom(z / 1.5))} title="Diminuir linha do tempo" aria-label="Diminuir linha do tempo">−</button>
           <input type="range" min={1} max={20} step={0.1} value={zoom} onChange={(e) => setZoom(clampZoom(Number(e.target.value)))} className="w-20" aria-label="Zoom da linha do tempo" />

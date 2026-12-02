@@ -138,6 +138,9 @@ export interface Layer {
   /** Clip this layer by the layer directly above it in the list. */
   matte?: ("alpha" | "invert") | undefined;
   mask?: import("./layerMask").LayerMask | undefined;
+  /** Clip start/end in seconds; layer is hidden outside. */
+  inPoint?: number | undefined;
+  outPoint?: number | undefined;
   width: number;
   height: number;
   radius: number;
@@ -273,6 +276,10 @@ export function sampleLayer(layer: Layer, time: number) {
     );
   }
   return out;
+}
+
+export function isLayerActive(layer: Layer, time: number) {
+  return time >= (layer.inPoint ?? -Infinity) - 1e-6 && time < (layer.outPoint ?? Infinity) - 1e-6;
 }
 
 export function formatTime(t: number, fps: number) {

@@ -1,3 +1,4 @@
+import { isLayerActive } from "./motion";
 import { applyMask } from "./layerMask";
 import { type Layer } from "@/lib/motion";
 import { sampleRigLayer } from "@/lib/rig";
@@ -194,7 +195,7 @@ function drawFrame(
   const matteSources = new Set<string>();
   layers.forEach((l, i) => { const above = layers[i - 1]; if (l.matte && above) matteSources.add(above.id); });
   for (const layer of [...layers].reverse()) {
-    if (!layer.visible) continue;
+    if (!layer.visible || !isLayerActive(layer, time)) continue;
     if (matteSources.has(layer.id)) continue;
     const matteLayer = layer.matte ? layers[layers.indexOf(layer) - 1] : undefined;
     if (layer.matte && matteLayer) {
