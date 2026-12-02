@@ -12,7 +12,8 @@ export type PropKey =
   | "shadow"
   | "rotX"
   | "rotY"
-  | "rotZ";
+  | "rotZ"
+  | "reveal";
 
 export const PROP_KEYS: PropKey[] = [
   "x",
@@ -27,6 +28,7 @@ export const PROP_KEYS: PropKey[] = [
   "rotX",
   "rotY",
   "rotZ",
+  "reveal",
 ];
 
 export const PROP_LABELS: Record<PropKey, string> = {
@@ -42,6 +44,7 @@ export const PROP_LABELS: Record<PropKey, string> = {
   rotX: "Rotação 3D X",
   rotY: "Rotação 3D Y",
   rotZ: "Rotação 3D Z",
+  reveal: "Letras visíveis",
 };
 
 export const PROP_UNITS: Record<PropKey, string> = {
@@ -57,6 +60,7 @@ export const PROP_UNITS: Record<PropKey, string> = {
   rotX: "°",
   rotY: "°",
   rotZ: "°",
+  reveal: "%",
 };
 
 export const PROP_STEP: Record<PropKey, number> = {
@@ -72,6 +76,7 @@ export const PROP_STEP: Record<PropKey, number> = {
   rotX: 1,
   rotY: 1,
   rotZ: 1,
+  reveal: 1,
 };
 
 export type EasingName =
@@ -164,6 +169,7 @@ export const DEFAULT_BASE: Record<PropKey, number> = {
   rotX: 0,
   rotY: 0,
   rotZ: 0,
+  reveal: 100,
 };
 
 export function emptyTracks(): Record<PropKey, Keyframe[]> {
@@ -180,6 +186,7 @@ export function emptyTracks(): Record<PropKey, Keyframe[]> {
     rotX: [],
     rotY: [],
     rotZ: [],
+    reveal: [],
   };
 }
 
@@ -280,6 +287,13 @@ export function sampleLayer(layer: Layer, time: number) {
 
 export function isLayerActive(layer: Layer, time: number) {
   return time >= (layer.inPoint ?? -Infinity) - 1e-6 && time < (layer.outPoint ?? Infinity) - 1e-6;
+}
+
+/** Text cut to the animated "letras visíveis" percentage (typewriter effect). */
+export function revealText(text: string, reveal: number) {
+  const chars = Array.from(text);
+  const n = Math.round((chars.length * Math.min(100, Math.max(0, reveal))) / 100);
+  return chars.slice(0, n).join("");
 }
 
 export function formatTime(t: number, fps: number) {

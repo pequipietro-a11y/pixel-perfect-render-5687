@@ -1,4 +1,4 @@
-import { isLayerActive } from "@/lib/motion";
+import { isLayerActive, revealText } from "@/lib/motion";
 import { maskDataUrl } from "@/lib/layerMask";
 import { stageMatteUrl } from "@/lib/render";
 import { Fragment, useRef, useState } from "react";
@@ -265,7 +265,7 @@ export function CanvasStage({
                     className="flex h-full w-full items-center justify-center whitespace-nowrap text-center font-display font-bold"
                     style={{ color: layer.color, fontSize: layer.fontSize }}
                   >
-                    {layer.text}
+                    {revealText(layer.text ?? "", v.reveal ?? 100)}
                   </div>
                  ) : layer.kind === "image" && layer.src && layer.rig?.deform ? (
                    <PuppetImageView layer={layer} time={time} />

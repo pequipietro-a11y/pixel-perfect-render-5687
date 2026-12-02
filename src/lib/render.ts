@@ -1,4 +1,4 @@
-import { isLayerActive } from "./motion";
+import { isLayerActive, revealText } from "./motion";
 import { applyMask } from "./layerMask";
 import { type Layer } from "@/lib/motion";
 import { sampleRigLayer } from "@/lib/rig";
@@ -244,7 +244,7 @@ function drawFrame(
         tc.font = `bold ${layer.fontSize ?? 48}px "Space Grotesk", sans-serif`;
         tc.textAlign = "center";
         tc.textBaseline = "middle";
-        tc.fillText(layer.text ?? "", layer.width / 2, layer.height / 2);
+        tc.fillText(revealText(layer.text ?? "", v.reveal ?? 100), layer.width / 2, layer.height / 2);
       }
     }
     const deform = layer.kind === "image" && layer.rig?.deform ? puppetDeformer(layer.rig, time) : undefined;
@@ -313,7 +313,7 @@ function drawFrame(
       ctx.font = `bold ${layer.fontSize ?? 48}px "Space Grotesk", sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(layer.text ?? "", 0, 0);
+      ctx.fillText(revealText(layer.text ?? "", v.reveal ?? 100), 0, 0);
     } else if (layer.kind === "image") {
       const img = layer.src ? images.get(layer.src) : undefined;
       if (img) {
