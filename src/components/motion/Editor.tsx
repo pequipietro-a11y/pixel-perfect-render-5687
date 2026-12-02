@@ -533,6 +533,15 @@ export function Editor() {
     setTimeout(() => alert(`Pronto! ${count} keyframes criados em X, Y e giro X/Y/Z. Veja na linha do tempo.`), 0);
   };
 
+  const exportPng = async () => {
+    const r = await (await import("@/lib/render")).flattenLayers(layers, layers.filter((l) => l.visible).map((l) => l.id), time);
+    if (!r) return alert("Nada visível neste quadro.");
+    const a = document.createElement("a");
+    a.href = r.src;
+    a.download = "quadro.png";
+    a.click();
+  };
+
   const exportMp4 = async () => {
     setPlaying(false);
     setExporting(0);
@@ -734,6 +743,9 @@ export function Editor() {
             }
           >
             Exportar 3D
+          </button>
+          <button className="tool-btn" onClick={exportPng}>
+            Exportar PNG
           </button>
           <button
             className="tool-btn"
