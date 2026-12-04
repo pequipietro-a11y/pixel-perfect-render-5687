@@ -1,4 +1,6 @@
 import type { Layer, LayerKind } from "@/lib/motion";
+import { Button } from "@/components/ui/button";
+import { Sparkles } from "lucide-react";
 
 interface Props {
   layers: Layer[];
@@ -36,6 +38,7 @@ export function LayersPanel({
           Ativos
         </h2>
         <div className="mt-2 grid grid-cols-2 gap-1.5">
+          <Button variant="outline" className="col-span-2 h-7 text-xs" onClick={() => onAdd("particles")}><Sparkles className="h-3 w-3" />Partículas</Button>
           <button className="tool-btn" onClick={() => onAdd("rect")}>
             Retângulo
           </button>

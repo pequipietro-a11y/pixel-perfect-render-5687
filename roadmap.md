@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Adicionar partículas ajustáveis e validar palco, salvamento, PNG e vídeo
+
 - [x] Girar e redimensionar imagens com alças no mouse
 - [x] Deformar imagens com ossos de marionete no palco e no MP4
 - [x] Testar os controles e a deformação com keyframes

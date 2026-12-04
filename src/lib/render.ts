@@ -1,5 +1,6 @@
 import { isLayerActive, revealText } from "./motion";
 import { applyMask } from "./layerMask";
+import { DEFAULT_PARTICLES, drawParticles } from "./particles";
 import { type Layer } from "@/lib/motion";
 import { sampleRigLayer } from "@/lib/rig";
 import { puppetDeformer } from "@/lib/puppet";
@@ -308,6 +309,8 @@ function drawFrame(
         model.render(v.rotX + view.x, v.rotY + view.y, v.rotation + v.rotZ, time, layer.rig);
         ctx.drawImage(model.canvas, -w / 2, -h / 2, w, h);
       }
+    } else if (layer.kind === "particles") {
+      drawParticles(ctx, layer.particles ?? DEFAULT_PARTICLES, time, w, h, layer.color);
     } else if (layer.kind === "text") {
       ctx.fillStyle = layer.color;
       ctx.font = `bold ${layer.fontSize ?? 48}px "Space Grotesk", sans-serif`;

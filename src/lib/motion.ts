@@ -108,7 +108,7 @@ export interface Keyframe {
   easing: EasingName; // easing towards the NEXT keyframe
 }
 
-export type LayerKind = "rect" | "ellipse" | "text" | "image" | "video" | "model3d";
+export type LayerKind = "rect" | "ellipse" | "text" | "image" | "video" | "model3d" | "particles";
 
 export type BlendMode = "normal" | "multiply" | "screen" | "overlay";
 
@@ -122,6 +122,7 @@ export interface Layer {
   id: string;
   name: string;
   kind: LayerKind;
+  particles?: import("./particles").ParticleSettings | undefined;
   color: string;
   text?: string | undefined;
   fontSize?: number | undefined;
@@ -318,7 +319,7 @@ export function createLayer(kind: LayerKind, index: number): Layer {
   return {
     id: uid("layer"),
     name:
-      kind === "text"
+      kind === "particles" ? `Partículas ${index + 1}` : kind === "text"
         ? `Texto ${index + 1}`
           : kind === "ellipse"
           ? `Elipse ${index + 1}`
@@ -333,8 +334,8 @@ export function createLayer(kind: LayerKind, index: number): Layer {
     color,
     text: isText ? "Motion" : undefined,
     fontSize: isText ? 72 : undefined,
-    width: isText ? 360 : kind === "model3d" || kind === "video" ? 320 : 200,
-    height: isText ? 96 : kind === "model3d" || kind === "video" ? 180 : 200,
+    width: kind === "particles" ? 640 : isText ? 360 : kind === "model3d" || kind === "video" ? 320 : 200,
+    height: kind === "particles" ? 480 : isText ? 96 : kind === "model3d" || kind === "video" ? 180 : 200,
     radius: kind === "ellipse" ? 999 : kind === "model3d" ? 0 : 16,
     blend: "normal",
     visible: true,

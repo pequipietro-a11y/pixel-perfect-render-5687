@@ -15,3 +15,4 @@
 - Route mouse image transforms through the editor's property writer so existing animated tracks retain their keyframe behavior.
 - Import native model skeletons with stable traversal identifiers and apply local bone poses through one shared writer for stage and video frames, preserving skin weights and inverse bind matrices.
 - Build layer shape masks with the shared canvas helper in src/lib/layerMask.ts so the stage CSS mask and the video export use the same alpha.
+- Keep particle simulation seeded and fixed-step through Proton in a shared helper so seeking, stage, PNG and recorded frames produce identical particles.

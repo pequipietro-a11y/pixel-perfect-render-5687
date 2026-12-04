@@ -12,6 +12,7 @@ import {
 import { GraphEditor } from "./GraphEditor";
 import { DEFAULT_MASK } from "@/lib/layerMask";
 import { ImageCropTool } from "./ImageCropTool";
+import { ParticleControls } from "./ParticleControls";
 
 interface Props {
   layer: Layer | null;
@@ -131,6 +132,8 @@ export function Inspector({
           );
         })}
       </div>
+
+      {layer.kind === "particles" && <ParticleControls layer={layer} onUpdateLayer={onUpdateLayer} />}
 
       <div className="space-y-2">
         <p className="text-[11px] text-muted-foreground">

@@ -20,6 +20,7 @@ import {
 } from "@/lib/cameraTrack";
 import { Model3DView } from "./Model3DView";
 import { VideoLayerView } from "./VideoLayerView";
+import { ParticleView } from "./ParticleView";
 
 interface Props {
   layers: Layer[];
@@ -252,7 +253,7 @@ export function CanvasStage({
                 }}
               >
                 <div className="h-full w-full" style={layer.mask ? (() => { const m = `url(${maskDataUrl(layer.mask, layer.width, layer.height)})`; return { maskImage: m, WebkitMaskImage: m, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }; })() : undefined}>
-                {layer.kind === "text" && layer.text3d ? (
+                {layer.kind === "particles" ? <ParticleView layer={layer} time={time} /> : layer.kind === "text" && layer.text3d ? (
                   <Model3DView
                     layer={layer}
                     time={time}
