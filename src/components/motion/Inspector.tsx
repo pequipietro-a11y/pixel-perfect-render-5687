@@ -77,7 +77,8 @@ export function Inspector({
       <div className="space-y-1.5">
         {PROP_KEYS.filter(
           (key) =>
-            (key === "reveal" ? layer.kind === "text" && !layer.text3d : !key.startsWith("rot")) ||
+            key === "reveal" ? layer.kind === "text" && !layer.text3d :
+            !key.startsWith("rot") ||
             layer.kind === "image" ||
             layer.kind === "video" ||
              layer.kind === "model3d" ||
