@@ -14,7 +14,7 @@ import {
   type TerrainPoint,
 } from "@/lib/cameraTrack";
 import { removeConnectedPngBackground } from "@/lib/imageProcessing";
-import { exportVideo, type Background } from "@/lib/render";
+import { exportGif, exportVideo, type Background } from "@/lib/render";
 import {
   PROP_KEYS,
   createLayer,
@@ -41,6 +41,7 @@ export function Editor() {
   const [zoom, setZoom] = useState(0.7);
   const [background, setBackground] = useState<Background>({ color: "#1b2230" });
   const [exporting, setExporting] = useState<number | null>(null);
+  const [exportingGif, setExportingGif] = useState<number | null>(null);
   const [cameraMotion, setCameraMotion] = useState<CameraMotion | null>(null);
   const [terrainPoints, setTerrainPoints] = useState<TerrainPoint[] | null>(null);
   const [tracking, setTracking] = useState<number | null>(null);
@@ -571,6 +572,33 @@ export function Editor() {
     }
   };
 
+  const exportGifFile = async () => {
+    setPlaying(false);
+    setExportingGif(0);
+    try {
+      const blob = await exportGif({
+        layers,
+        duration,
+        fps,
+        width: 1280,
+        height: 720,
+        background,
+        cameraMotion,
+        onProgress: setExportingGif,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "animacao.gif";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    } catch (e) {
+      alert("Falha ao exportar GIF: " + String(e));
+    } finally {
+      setExportingGif(null);
+    }
+  };
+
   const exportProject = () => {
     const blob = new Blob(
       [JSON.stringify({ fps, duration, layers, background: { ...background, video: undefined }, cameraMotion }, null, 2)],
@@ -749,7 +777,14 @@ export function Editor() {
           </button>
           <button
             className="tool-btn"
-            disabled={exporting !== null}
+            disabled={exportingGif !== null || exporting !== null}
+            onClick={exportGifFile}
+          >
+            {exportingGif !== null ? `GIF ${Math.round(exportingGif * 100)}%` : "Exportar GIF"}
+          </button>
+          <button
+            className="tool-btn"
+            disabled={exporting !== null || exportingGif !== null}
             style={{ borderColor: "var(--color-primary)" }}
             onClick={exportMp4}
           >

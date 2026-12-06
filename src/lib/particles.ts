@@ -1,4 +1,12 @@
-import Proton, { Particle } from "proton-engine";
+import * as ProtonModule from "proton-engine";
+
+// CommonJS/ESM interop differs between SSR, the browser and Vitest.
+type ProtonConstructor = typeof ProtonModule.default;
+type ParticleConstructor = typeof ProtonModule.Particle;
+type ProtonExports = { default?: ProtonConstructor; Particle?: ParticleConstructor };
+const protonRoot = ProtonModule.default as unknown as ProtonConstructor | ProtonExports;
+const Proton = (typeof protonRoot === "function" ? protonRoot : protonRoot.default) as ProtonConstructor;
+const Particle = (ProtonModule.Particle ?? (protonRoot as ProtonExports).Particle) as ParticleConstructor;
 
 export interface ParticleSettings {
   preset: "sparks" | "snow" | "confetti";
@@ -23,7 +31,7 @@ export const PARTICLE_PRESETS: Record<ParticleSettings["preset"], ParticleSettin
 };
 
 export interface ParticlePoint { x: number; y: number; size: number; alpha: number; rotation: number }
-let engine: Proton | undefined;
+let engine: InstanceType<typeof Proton> | undefined;
 const cache = new Map<string, ParticlePoint[]>();
 
 const clamp = (v: number, min: number, max: number, fallback: number) =>

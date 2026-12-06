@@ -5,6 +5,7 @@ import { type Layer } from "@/lib/motion";
 import { sampleRigLayer } from "@/lib/rig";
 import { puppetDeformer } from "@/lib/puppet";
 import { cameraOffsetAt, cameraViewAt, isOutsideFrame, type CameraMotion } from "@/lib/cameraTrack";
+import { GIFEncoder, applyPalette, quantize } from "gifenc";
 
 export interface Background {
   color: string;
@@ -450,6 +451,74 @@ export async function exportVideo(opts: {
   await done;
   for (const model of models.values()) model.dispose();
   return { blob: new Blob(chunks, { type: mime.split(";")[0] ?? mime }), ext };
+}
+
+/** Renders a looping GIF frame by frame; capped at 15 fps to keep downloads manageable. */
+export async function exportGif(opts: {
+  layers: Layer[];
+  duration: number;
+  fps: number;
+  width: number;
+  height: number;
+  background: Background;
+  cameraMotion?: CameraMotion | null;
+  onProgress?: (p: number) => void;
+}): Promise<Blob> {
+  const { layers, duration, width, height, background, cameraMotion, onProgress } = opts;
+  const frameFps = Math.max(1, Math.min(15, Math.round(opts.fps)));
+  const frameCount = Math.max(1, Math.round(duration * frameFps));
+  const images = new Map<string, HTMLImageElement>();
+  const imageSrcs = [
+    ...layers.filter((l) => l.kind === "image" && l.src).map((l) => l.src as string),
+    ...(background.image ? [background.image] : []),
+  ];
+  await Promise.all(imageSrcs.map(async (src) => {
+    try { images.set(src, await loadImage(src)); } catch { /* ignore broken media */ }
+  }));
+  await document.fonts?.ready;
+
+  const videos = new Map<string, HTMLVideoElement>();
+  const videoSrcs = [
+    ...layers.filter((l) => l.kind === "video" && l.src).map((l) => l.src as string),
+    ...(background.video ? [background.video] : []),
+  ];
+  await Promise.all(videoSrcs.map(async (src) => {
+    try { videos.set(src, await loadVideo(src)); } catch { /* ignore broken media */ }
+  }));
+
+  const models = new Map<string, import("@/lib/scene3d").ModelRenderer>();
+  try {
+    for (const layer of layers) {
+      if (layer.kind !== "model3d" && !(layer.kind === "text" && layer.text3d)) continue;
+      const renderer = await buildExportRenderer(layer);
+      if (renderer) models.set(layer.id, renderer);
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new Error("Canvas indisponível");
+    const gif = GIFEncoder();
+    const delay = Math.round(1000 / frameFps);
+    for (let frame = 0; frame < frameCount; frame++) {
+      const time = Math.min(duration, frame / frameFps);
+      await Promise.all([...videos.values()].map((video) => seekVideo(video, time)));
+      drawFrame(ctx, width, height, layers, time, background, images, models, videos, cameraMotion);
+      const pixels = ctx.getImageData(0, 0, width, height).data;
+      const palette = quantize(pixels, 256);
+      const indexed = applyPalette(pixels, palette);
+      gif.writeFrame(indexed, width, height, { palette, delay, repeat: 0 });
+      onProgress?.((frame + 1) / frameCount);
+      // Let the progress bar and the rest of the editor repaint between frames.
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    }
+    gif.finish();
+    const bytes = gif.bytes();
+    return new Blob([bytes.buffer as ArrayBuffer], { type: "image/gif" });
+  } finally {
+    for (const model of models.values()) model.dispose();
+  }
 }
 
 /** Flattens several layers at a given time into one transparent PNG, cropped to content. */
