@@ -389,5 +389,12 @@ export function starterProject(): Layer[] {
     { id: uid("k"), time: 3.2, value: 0, easing: "linear" },
   ];
 
+  // Stable IDs keep the server-rendered starter scene identical during hydration.
+  for (const [id, layer] of [["starter-block", a], ["starter-circle", b], ["starter-text", c]] as const) {
+    layer.id = id;
+    Object.entries(layer.tracks).forEach(([key, track]) => {
+      track.forEach((keyframe, index) => { keyframe.id = `${id}-${key}-${index}`; });
+    });
+  }
   return [c, b, a];
 }

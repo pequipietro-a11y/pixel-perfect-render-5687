@@ -311,7 +311,8 @@ function drawFrame(
         ctx.drawImage(model.canvas, -w / 2, -h / 2, w, h);
       }
     } else if (layer.kind === "particles") {
-      drawParticles(ctx, layer.particles ?? DEFAULT_PARTICLES, time, w, h, layer.color);
+      const settings = { ...DEFAULT_PARTICLES, ...layer.particles };
+      drawParticles(ctx, settings, time, w, h, layer.color, settings.image ? images.get(settings.image) : undefined);
     } else if (layer.kind === "text") {
       ctx.fillStyle = layer.color;
       ctx.font = `bold ${layer.fontSize ?? 48}px "Space Grotesk", sans-serif`;
@@ -360,6 +361,7 @@ export async function exportVideo(opts: {
   const images = new Map<string, HTMLImageElement>();
   const srcs = [
     ...layers.filter((l) => l.kind === "image" && l.src).map((l) => l.src as string),
+    ...layers.map((l) => l.particles?.image).filter((src): src is string => !!src),
     ...(background.image ? [background.image] : []),
   ];
   await Promise.all(
@@ -470,6 +472,7 @@ export async function exportGif(opts: {
   const images = new Map<string, HTMLImageElement>();
   const imageSrcs = [
     ...layers.filter((l) => l.kind === "image" && l.src).map((l) => l.src as string),
+    ...layers.map((l) => l.particles?.image).filter((src): src is string => !!src),
     ...(background.image ? [background.image] : []),
   ];
   await Promise.all(imageSrcs.map(async (src) => {
@@ -525,7 +528,10 @@ export async function exportGif(opts: {
 export async function flattenLayers(all: Layer[], ids: string[], time: number, W = 1280, H = 720) {
   const picked = all.filter((l) => ids.includes(l.id));
   const images = new Map<string, HTMLImageElement>();
-  for (const l of picked) if (l.kind === "image" && l.src) images.set(l.src, await loadImage(l.src));
+  for (const l of picked) {
+    if (l.kind === "image" && l.src) images.set(l.src, await loadImage(l.src));
+    if (l.particles?.image) images.set(l.particles.image, await loadImage(l.particles.image));
+  }
   const videos = new Map<string, HTMLVideoElement>();
   for (const l of picked) if (l.kind === "video" && l.src) {
     const v = await loadVideo(l.src); await seekVideo(v, time); videos.set(l.src, v);
@@ -554,8 +560,11 @@ const matteImages = new Map<string, HTMLImageElement>();
 /** Synchronous matte alpha for the stage (shapes, text and already-loaded images). */
 export function stageMatteUrl(layers: Layer[], matteId: string, time: number, W: number, H: number) {
   const only = layers.map((l) => l.id === matteId ? { ...l, visible: true, matte: undefined } : { ...l, visible: false });
-  for (const l of only) if (l.visible && l.kind === "image" && l.src && !matteImages.has(l.src)) {
-    const img = new Image(); img.src = l.src; matteImages.set(l.src, img);
+  for (const l of only) if (l.visible) {
+    const src = l.kind === "image" ? l.src : l.particles?.image;
+    if (src && !matteImages.has(src)) {
+      const img = new Image(); img.src = src; matteImages.set(src, img);
+    }
   }
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const ctx = c.getContext("2d"); if (!ctx) return "";

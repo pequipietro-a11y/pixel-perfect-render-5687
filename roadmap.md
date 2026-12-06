@@ -2,6 +2,7 @@
 
 - [x] Adicionar partículas ajustáveis e validar palco, salvamento, PNG e vídeo
 - [x] Exportar GIF animado com as camadas, partículas, fundo e mídia do projeto
+- [x] Criar partículas personalizadas com formas, imagem própria, giro e pulso
 
 - [x] Girar e redimensionar imagens com alças no mouse
 - [x] Deformar imagens com ossos de marionete no palco e no MP4

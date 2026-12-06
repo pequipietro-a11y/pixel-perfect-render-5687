@@ -19,6 +19,19 @@ describe("partículas na linha do tempo", () => {
     expect(b?.x).toBe(a?.x);
     expect(b?.y).toBe(a?.y);
   });
+  it("gira a própria partícula com a velocidade escolhida", () => {
+    const settings = { ...DEFAULT_PARTICLES, count: 1, spin: 180 };
+    const a = sampleParticles(settings, 0, 640, 480)[0];
+    const b = sampleParticles(settings, 1, 640, 480)[0];
+    expect(a).toBeDefined();
+    expect(Math.abs((b?.rotation ?? 0) - (a?.rotation ?? 0))).toBeCloseTo(Math.PI, 5);
+  });
+  it("pulsa o tamanho durante a vida da partícula", () => {
+    const settings = { ...DEFAULT_PARTICLES, count: 1, pulse: 100 };
+    const a = sampleParticles(settings, 0, 640, 480)[0];
+    const b = sampleParticles(settings, 0.75, 640, 480)[0];
+    expect(b?.size ?? 0).toBeGreaterThan((a?.size ?? Infinity) * 1.9);
+  });
   it("neve cai e faíscas sobem", () => {
     const snow = { ...PARTICLE_PRESETS.snow, count: 1, spread: 0, gravity: 0 };
     const sparks = { ...DEFAULT_PARTICLES, count: 1, spread: 0, gravity: 0 };
